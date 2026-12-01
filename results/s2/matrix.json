@@ -1,0 +1,45 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 2.3800669000002017,
+    "w1/threads": 2.3488585000004605,
+    "w1/processes": 0.7873313999998572,
+    "w1/async": 2.3874002000002292,
+    "w2/sequential": 4.903344199999992,
+    "w2/threads": 0.9094968999997946,
+    "w2/processes": 1.2732654999999795,
+    "w2/async": 4.946237799999835,
+    "w3/sequential": 7.008422099999734,
+    "w3/threads": 0.7795063999992635,
+    "w3/processes": 1.0382186000006186,
+    "w3/async": 0.8131641999998465
+  },
+  "time": 1796140359.1353426,
+  "fingerprint": {
+    "python": "3.11.9",
+    "os": "Windows 10",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "node_hash": "f4d8fcfb6d29",
+    "time": 1796140359.1539469,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce GTX 960",
+      "driver": "582.28",
+      "memory": "2048 MiB",
+      "uuid_hash": "cf90251d5bb1"
+    },
+    "torch": "2.7.1+cu118",
+    "torch_cuda": "11.8",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 960",
+    "capability": [
+      5,
+      2
+    ],
+    "cudnn": 90100,
+    "mps_available": false
+  },
+  "predictions_sha": "abdb567ddef740a9",
+  "predictions_mtime": 1796140141.431654
+}

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: parcel-inference
+  template:
+    metadata:
+      labels:
+        app: parcel-inference
+    spec:
+      containers:
+        - name: inference
+          # Thay tên mẫu bằng image đã build trước khi triển khai.
+          image: registry.example.com/warehouse/parcel-inference:0.1.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MAX_BATCH_SIZE
+              value: "32"
+            - name: MAX_BATCH_WAIT_MS
+              value: "40"
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          # Ứng dụng chỉ trả thành công sau khi model đã nạp và chạy warm-up.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 1

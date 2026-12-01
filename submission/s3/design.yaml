@@ -1,0 +1,54 @@
+# Số đo gốc nằm trong evidence; tải và công suất triển khai là giả định.
+app:
+  name: Phân loại ảnh kiện hàng tại kho
+  one_line: Trạm quét gửi ảnh kiện hàng để nhận nhãn và chuyển kiện sang đúng tuyến.
+load:
+  peak_rps: 500
+  peak_to_avg: 2
+  slo_p95_ms: 200
+  assumption_why: Kho tăng từ 1 lên 100 trạm. Mỗi trạm gửi tối đa 5 ảnh mỗi giây và tải trung bình của kho được giả định bằng một nửa tải đỉnh.
+tiers:
+  - name: preprocess
+    kind: Deployment
+    bound: cpu
+    load_share: 1.0
+    per_replica_rps: 200
+    target_util: 0.7
+    replicas_peak: 4
+    replicas_min: 2
+    latency_s: 0.020
+    in_flight: 10
+    cold_start_s: 2
+    scale_signal: cpu
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: inference
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 800
+    target_util: 0.7
+    replicas_peak: 1
+    replicas_min: 1
+    latency_s: 0.050
+    in_flight: 25
+    cold_start_s: 5
+    scale_signal: queue_depth
+    gpu: {type: dedicated-nvidia, per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {X_gpu_img_s: 1383.325518697254, T_cold_s: 0.1845487000000503}
+  from_s2: {queue_policy_p95_wait_s: 4.0, cpu_policy_p95_wait_s: 119.0}
+cost:
+  gpu_hour_usd: 0.4
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 24
+  usd_per_1k_requests: 0.0004444444
+failure_modes:
+  - what: Ảnh dồn vào hàng đợi khi nhiều trạm quét cùng lúc
+    detect: Số ảnh đang chờ và thời gian chờ của ảnh cũ nhất cùng tăng
+    respond: Tăng replica theo hàng đợi và chuyển kiện quá hạn sang phân loại thủ công
+  - what: GPU hết bộ nhớ khi suy luận
+    detect: Lỗi CUDA OOM và pod mất trạng thái Ready
+    respond: Rút pod khỏi Service, hạ batch tối đa và khôi phục phiên bản ổn định
+  - what: Một trạm liên tục gửi ảnh hỏng
+    detect: Tỷ lệ lỗi giải mã tăng theo mã trạm
+    respond: Từ chối ảnh lỗi, giới hạn trạm gây lỗi và hướng dẫn quét lại

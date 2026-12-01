@@ -1,0 +1,36 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 2.751257099999748,
+    "2": 1.495964300000196,
+    "4": 0.9238605999998981,
+    "8": 0.9295088999997461
+  },
+  "time": 1796140416.053055,
+  "fingerprint": {
+    "python": "3.11.9",
+    "os": "Windows 10",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "node_hash": "f4d8fcfb6d29",
+    "time": 1796140416.0763843,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce GTX 960",
+      "driver": "582.28",
+      "memory": "2048 MiB",
+      "uuid_hash": "cf90251d5bb1"
+    },
+    "torch": "2.7.1+cu118",
+    "torch_cuda": "11.8",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 960",
+    "capability": [
+      5,
+      2
+    ],
+    "cudnn": 90100,
+    "mps_available": false
+  }
+}

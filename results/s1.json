@@ -1,0 +1,11 @@
+{
+  "source": "bench_infer_batch32.json",
+  "gpu": "NVIDIA GeForce GTX 960",
+  "valid": true,
+  "X_gpu_img_s": 1383.325518697254,
+  "batch": 32,
+  "p50_ms": 13.265200000205368,
+  "p95_ms": 13.553260000298906,
+  "T_cold_s": 0.1845487000000503,
+  "time": 1796139964.8833609
+}
