@@ -11,3 +11,16 @@
 - [infer_batch32](../../results/s1/bench_infer_batch32.json). Tăng riêng batch inference từ 16 lên 32 để xử lý nhiều ảnh hơn mỗi lượt gọi. Train 411,00 ảnh/s, loss 1,871, inference 1.383,33 ảnh/s và p95 13,55 ms. Inference tăng 9,3% theo ảnh/s, với p95 xử lý mỗi batch tăng 5,31 ms.
 
 Các lượt đạt agreement 100%. [Kết quả xuất](../../results/s1.json) chọn `infer_batch32` vì throughput inference cao nhất trong các lượt đã đo. P95 của benchmark chưa gồm thời gian request chờ gom batch. Các lượt đơn cũng chưa định lượng dao động giữa các lần chạy.
+
+## Cấu hình theo thứ tự thử nghiệm
+
+Ghi chú này được lập sau khi đo, từ cấu hình đã kiểm tra trong buổi làm lab, các tệp benchmark và lịch sử Git.
+
+- `baseline`: cấu hình gốc trong `0e3f49c`, batch train 16, batch inference 16, `num_workers=0` và `torch.no_grad()` cho inference.
+- `channels_last`: tag và số đo đã lưu. Cấu hình code tại thời điểm đo chưa xác minh được.
+- `pinned_transfer`: batch 16/16. Train loader dùng `pin_memory=True` và ảnh, nhãn được chuyển với `non_blocking=True`.
+- `train_batch32`: batch 32/16. Đã tắt pinned transfer trước khi chạy.
+- `inference_mode`: batch 16/16. `infer_step` dùng `torch.inference_mode()`.
+- `infer_batch32`: batch 16/32. `infer_step` trở về `torch.no_grad()`. Commit `c0a5217` lưu cấu hình cuối.
+
+Git hiện có cấu hình gốc và cấu hình cuối. Các lượt ở giữa có tệp kết quả, nhưng thiếu commit lưu trạng thái code riêng của từng lượt.

@@ -12,6 +12,14 @@ Commit `02c3802` lưu số worker trước lần chạy matrix, nhưng cả chí
 
 W1 chủ yếu chạy mã Python dưới GIL, nên processes giúp nhiều hơn threads. W2 có phần băm chạy trong C và có thể nhả GIL, còn processes có chi phí khởi tạo và truyền việc. W3 dành thời gian chờ IO, nên cả threads và async đều có lợi. Hai cấu hình này chỉ chênh khoảng 30 ms trong lượt đo. Matrix dùng đường tuần tự cho cột async của W1 và W2. [Kết quả matrix](../../results/s2/matrix.json)
 
+### Giả thuyết rút ra sau phép đo
+
+Các giả thuyết dưới đây được ghi sau khi xem matrix để thiết kế lượt kiểm chứng tiếp theo. Dự đoán trước lần đo vẫn được lưu nguyên theo commit `02c3802`.
+
+- **W1:** processes có lợi rõ nhất khi mỗi tác vụ Python đủ lớn để bù chi phí tạo pool và truyền dữ liệu. Có thể kiểm chứng bằng cách thay đổi kích thước mỗi tác vụ và giữ nguyên số worker.
+- **W2:** threads có thể dẫn trước processes khi `hashlib` nhả GIL trong lúc băm dữ liệu. Có thể đo nhiều kích thước dữ liệu để xem lúc nào chi phí của pool bắt đầu lấn át phần tính toán.
+- **W3:** threads và async cùng tận dụng thời gian chờ IO. Chênh lệch khoảng 30 ms cần được kiểm tra bằng nhiều lượt ở cùng mức đồng thời và cùng độ trễ server.
+
 ## Scaling và shard
 
 Lượt đo W1 với 1, 2, 4, 8 process đạt lần lượt 2,75 s, 1,50 s, 0,92 s và 0,93 s. Fit bình phương tối thiểu trên `T(n)/T(1) = 1/n + s(1−1/n)` cho `s ≈ 0,17`. Đây là phần tuần tự hiệu dụng, có thể hấp thụ chi phí điều phối và khởi tạo. Cấu hình 4 process nhanh nhất ở lượt này. Hiệu suất tại 8 process còn 37%. [Kết quả scaling](../../results/s2/scale_w1_processes.json)
